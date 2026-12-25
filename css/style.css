@@ -1,0 +1,213 @@
+/* AboyNight : Infinite Slide — styles de l'interface (HUD) */
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #000;
+  font-family: 'Segoe UI', Arial, sans-serif;
+  color: #fff;
+}
+
+#app, #app canvas { display: block; width: 100%; height: 100%; }
+
+/* ---------- HUD ---------- */
+#hud { position: fixed; inset: 0; pointer-events: none; z-index: 10; }
+
+#topbar {
+  position: absolute;
+  top: 18px;
+  left: 22px;
+  right: 22px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+#title {
+  font-size: 26px;
+  font-weight: 900;
+  font-style: italic;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.6);
+  letter-spacing: 1px;
+}
+#title span { color: #25f4ee; }
+
+#timer {
+  font-size: 34px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  background: rgba(0, 0, 0, 0.45);
+  padding: 6px 18px;
+  border-radius: 14px;
+  backdrop-filter: blur(6px);
+}
+
+/* Panneau de statistiques */
+#stats {
+  position: absolute;
+  top: 84px;
+  left: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.stat {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px;
+  min-width: 230px;
+  background: rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  padding: 8px 14px;
+  backdrop-filter: blur(6px);
+}
+.stat label { font-size: 14px; opacity: 0.85; }
+.stat span { font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; color: #25f4ee; }
+
+/* Barre de progression */
+#progress-wrap {
+  position: absolute;
+  bottom: 26px;
+  left: 22px;
+  right: 22px;
+  height: 16px;
+  background: rgba(0, 0, 0, 0.5);
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  overflow: hidden;
+}
+#progress-bar {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #25f4ee, #fe2c55);
+  border-radius: 10px;
+  transition: width 0.15s linear;
+}
+
+/* Flux des événements */
+#feed {
+  position: absolute;
+  top: 84px;
+  right: 22px;
+  width: 300px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.feed-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(0, 0, 0, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-left: 4px solid #25f4ee;
+  border-radius: 10px;
+  padding: 8px 12px;
+  font-size: 14px;
+  backdrop-filter: blur(6px);
+  animation: feed-in 0.25s ease-out;
+  transition: opacity 0.8s;
+}
+.feed-item.kind-follow { border-left-color: #4caf50; }
+.feed-item.kind-gift { border-left-color: #ffc107; background: rgba(60, 40, 0, 0.65); }
+.feed-item.kind-comment { border-left-color: #2196f3; }
+.feed-item .icon { font-size: 20px; }
+.feed-item.fading { opacity: 0; }
+
+@keyframes feed-in {
+  from { transform: translateX(40px); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+#sim-indicator {
+  position: absolute;
+  bottom: 56px;
+  left: 22px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.5);
+  opacity: 0.8;
+}
+#sim-indicator.on { color: #ffc107; }
+
+#help {
+  position: absolute;
+  bottom: 52px;
+  right: 22px;
+  font-size: 12px;
+  opacity: 0.65;
+  text-shadow: 0 1px 4px #000;
+}
+
+/* ---------- Flash cadeau ---------- */
+#flash {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 20;
+  background: radial-gradient(circle, rgba(255, 213, 79, 0.55), rgba(255, 213, 79, 0) 70%);
+  opacity: 0;
+}
+#flash.active { animation: flash-anim 0.9s ease-out; }
+@keyframes flash-anim {
+  0% { opacity: 0; }
+  15% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* ---------- Game over ---------- */
+#gameover {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  background: rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(4px);
+  text-align: center;
+}
+#gameover.hidden { display: none; }
+#gameover h1 { font-size: 54px; color: #fe2c55; text-shadow: 0 4px 24px rgba(0, 0, 0, 0.8); }
+#gameover p { font-size: 20px; opacity: 0.9; }
+
+#go-stats {
+  display: flex;
+  gap: 26px;
+  flex-wrap: wrap;
+  justify-content: center;
+  font-size: 18px;
+}
+#go-stats .go-stat {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 12px;
+  padding: 12px 22px;
+}
+#go-stats .go-stat b { display: block; font-size: 28px; color: #25f4ee; margin-top: 4px; }
+
+#restart-btn {
+  pointer-events: auto;
+  font-size: 20px;
+  font-weight: 700;
+  color: #fff;
+  background: linear-gradient(90deg, #25f4ee, #fe2c55);
+  border: none;
+  border-radius: 14px;
+  padding: 14px 34px;
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+#restart-btn:hover { transform: scale(1.06); }

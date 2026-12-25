@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AboyNight : Infinite Slide</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- Conteneur du canvas Three.js -->
+  <div id="app"></div>
+
+  <!-- Interface heads-up (HUD) superposée au rendu 3D -->
+  <div id="hud">
+    <div id="topbar">
+      <div id="title">ABOYNIGHT <span>INFINITE SLIDE</span></div>
+      <div id="timer">00:00</div>
+    </div>
+
+    <div id="stats">
+      <div class="stat"><label>👍 Likes</label><span id="stat-likes">0</span></div>
+      <div class="stat"><label>✅ Abonnements</label><span id="stat-follows">0</span></div>
+      <div class="stat"><label>🛝 Toboggan</label><span id="stat-length">30 m</span></div>
+      <div class="stat"><label>📏 Distance restante</label><span id="stat-remaining">30 m</span></div>
+      <div class="stat"><label>⏱ Survie</label><span id="stat-time">0,0 s</span></div>
+    </div>
+
+    <div id="progress-wrap"><div id="progress-bar"></div></div>
+
+    <!-- Flux des derniers événements TikTok -->
+    <div id="feed"></div>
+
+    <div id="sim-indicator">SIMULATION : OFF</div>
+    <div id="help">S : simulation · R : recommencer</div>
+  </div>
+
+  <!-- Flash ekran pour les cadeaux -->
+  <div id="flash"></div>
+
+  <!-- Écran de fin de partie -->
+  <div id="gameover" class="hidden">
+    <h1>🦈 GAME OVER 🦈</h1>
+    <p>Le toboggan s'est terminé... le personnage a été attrapé par les requins !</p>
+    <div id="go-stats"></div>
+    <button id="restart-btn">Rejouer (R)</button>
+  </div>
+
+  <!-- Three.js en local pour un fonctionnement hors ligne dans OBS -->
+  <script src="vendor/three.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/events.js"></script>
+  <script src="js/slide.js"></script>
+  <script src="js/player.js"></script>
+  <script src="js/environment.js"></script>
+  <script src="js/sharks.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
