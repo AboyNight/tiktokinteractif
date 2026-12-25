@@ -130,15 +130,45 @@ server.listen(PORT, () => {
 let connection = null;
 let reconnectTimer = null;
 
+// TikTok a déplacé les données de room hors de SIGI_STATE : on extrait le
+// roomId directement de la page live (blob __UNIVERSAL_DATA_FOR_REHYDRATION__).
+// Retourne null si introuvable (la bibliothèque essaiera alors ses routes).
+async function fetchRoomIdFromPage() {
+  const url = 'https://www.tiktok.com/@' + UNIQUE_ID + '/live';
+  const res = await fetch(url, {
+    headers: {
+      'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+      'Accept-Language': 'fr-FR,fr;q=0.9,en;q=0.8',
+    },
+  });
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  const html = await res.text();
+  const match = html.match(/"roomId"\s*:\s*"?(\d+)"?/);
+  return match ? match[1] : null;
+}
+
 async function connectTikTok() {
   if (simOnly) return;
   sendStatus('connecting');
 
   try {
     const { TikTokLiveConnection } = await import('tiktok-live-connector');
+
+    // Room ID extrait de la page si possible (contourne les routes cassées)
+    let roomId = null;
+    try {
+      roomId = await fetchRoomIdFromPage();
+      if (roomId) console.log('Room ID trouvé via la page live :', roomId);
+      else console.log('Room ID introuvable dans la page, essaie les routes de la bibliothèque...');
+    } catch (pageErr) {
+      console.log('Page live inaccessible :', pageErr.message);
+    }
+
     connection = new TikTokLiveConnection(UNIQUE_ID, {
       enableExtendedGiftInfo: true,
       processInitialData: false, // Ne rejoue pas les anciens messages au démarrage
+      // Si on a un roomId, on évite la route room-info qui échoue aussi
+      fetchRoomInfoOnConnect: !roomId,
     });
 
     connection.on('connected', () => {
@@ -198,7 +228,7 @@ async function connectTikTok() {
       });
     });
 
-    await connection.connect();
+    await connection.connect(roomId || undefined);
   } catch (err) {
     const label = String((err && err.message) || err);
     // Dépendance manquante : action corrective évidente, pas de reconnexion
