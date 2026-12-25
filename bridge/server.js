@@ -12,6 +12,10 @@
 //   node bridge/server.js                 -> live @AboyNight sur le port 3000
 //   node bridge/server.js Pseudo 8080     -> autre live / autre port
 //   node bridge/server.js --sim           -> serveur seul, sans TikTok
+//
+// Diagnostic au démarrage : le pont vérifie d'abord si le live est en cours,
+// si le pseudo existe et si TikTok ne bloque pas les requêtes (anti-bot),
+// afin d'afficher un message d'erreur clair au lieu d'essayer à l'aveugle.
 // ============================================================================
 import http from 'node:http';
 import { readFile } from 'node:fs/promises';
@@ -26,7 +30,7 @@ const simOnly = args.includes('--sim');
 const positional = args.filter((a) => !a.startsWith('--'));
 const UNIQUE_ID = (positional[0] || 'AboyNight').replace(/^@/, '');
 const PORT = Number(positional[1]) || 3000;
-const RECONNECT_DELAY_MS = 15000;
+const RECONNECT_DELAY_MS = 30000;
 
 // ---------- Clients du flux d'événements (SSE) ----------
 const clients = new Set();
@@ -100,11 +104,6 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
-// Heartbeat SSE pour garder la connexion ouverte (proxies / coupures)
-setInterval(() => {
-  for (const res of clients) res.write(': ping\n\n');
-}, 25000);
-
 server.on('error', (err) => {
   if (err.code === 'EADDRINUSE') {
     console.error('❌ Le port ' + PORT + ' est déjà utilisé.');
@@ -124,51 +123,97 @@ server.listen(PORT, () => {
   console.log('');
 });
 
+// Heartbeat SSE pour garder la connexion ouverte (proxies / coupures)
+setInterval(() => {
+  for (const res of clients) res.write(': ping\n\n');
+}, 25000);
+
+// ============================================================================
+// Diagnostic de la page TikTok
+// ============================================================================
+const BROWSER_HEADERS = {
+  'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+  'Accept-Language': 'fr-FR,fr;q=0.9,en;q=0.8',
+};
+
+// Signature de la page de challenge anti-bot TikTok (Slardar WAF)
+const WAF_PATTERN = /slardar-config|wafchallengeid/i;
+
+// Extraction du roomId, y compris dans le JSON échappé de la page
+function extractRoomId(html) {
+  const patterns = [
+    /"roomId"\s*:\s*"(\d+)"/,
+    /"roomId"\s*:\s*(\d+)/,
+    /\\"roomId\\"\s*:\s*\\"(\d+)\\"/,
+  ];
+  for (const pattern of patterns) {
+    const match = html.match(pattern);
+    if (match) return match[1];
+  }
+  return null;
+}
+
+async function fetchPage(url) {
+  const res = await fetch(url, { headers: BROWSER_HEADERS, redirect: 'follow' });
+  if (!res.ok) throw new Error('HTTP ' + res.status + ' sur ' + url);
+  return res.text();
+}
+
+// Retourne { roomId } si le live est en cours, sinon { error: ... } avec la cause
+async function diagnoseLivePage() {
+  const liveHtml = await fetchPage('https://www.tiktok.com/@' + UNIQUE_ID + '/live');
+  if (WAF_PATTERN.test(liveHtml)) return { error: 'blocked' };
+
+  const roomId = extractRoomId(liveHtml);
+  if (roomId) return { roomId };
+
+  // Pas de roomId : le live est peut-être hors ligne. Vérifie le pseudo (page profil)
+  const profileHtml = await fetchPage('https://www.tiktok.com/@' + UNIQUE_ID);
+  if (WAF_PATTERN.test(profileHtml)) return { error: 'blocked' };
+  const userExists = profileHtml.includes('"uniqueId":"' + UNIQUE_ID + '"');
+  return { error: userExists ? 'offline' : 'unknown_user' };
+}
+
 // ============================================================================
 // Connexion TikTok LIVE avec reconnexion automatique
 // ============================================================================
 let connection = null;
 let reconnectTimer = null;
 
-// TikTok a déplacé les données de room hors de SIGI_STATE : on extrait le
-// roomId directement de la page live (blob __UNIVERSAL_DATA_FOR_REHYDRATION__).
-// Retourne null si introuvable (la bibliothèque essaiera alors ses routes).
-async function fetchRoomIdFromPage() {
-  const url = 'https://www.tiktok.com/@' + UNIQUE_ID + '/live';
-  const res = await fetch(url, {
-    headers: {
-      'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
-      'Accept-Language': 'fr-FR,fr;q=0.9,en;q=0.8',
-    },
-  });
-  if (!res.ok) throw new Error('HTTP ' + res.status);
-  const html = await res.text();
-  const match = html.match(/"roomId"\s*:\s*"?(\d+)"?/);
-  return match ? match[1] : null;
-}
-
 async function connectTikTok() {
   if (simOnly) return;
   sendStatus('connecting');
 
+  // 1. Diagnostic : live en cours ? pseudo valide ? pas de blocage anti-bot ?
+  let diag;
+  try {
+    diag = await diagnoseLivePage();
+  } catch (err) {
+    diag = { error: 'network', detail: err.message };
+  }
+
+  if (!diag.roomId) {
+    const messages = {
+      blocked: 'TikTok bloque les requêtes automatiques (anti-bot) depuis cette connexion. Réessayez plus tard.',
+      unknown_user: 'Le pseudo @' + UNIQUE_ID + ' est introuvable sur TikTok. Vérifiez l\'orthographe du pseudo.',
+      offline: 'Le live @' + UNIQUE_ID + ' ne semble pas en cours. Lancez votre live TikTok d\'abord, puis relancez le pont.',
+      network: 'Page TikTok inaccessible : ' + diag.detail,
+    };
+    console.error('❌ ' + (messages[diag.error] || 'Diagnostic impossible'));
+    sendStatus(diag.error === 'offline' ? 'offline' : 'error');
+    scheduleReconnect();
+    return;
+  }
+
+  console.log('Room ID trouvé via la page live :', diag.roomId);
+
+  // 2. Connexion au live via la bibliothèque (WebSocket TikTok)
   try {
     const { TikTokLiveConnection } = await import('tiktok-live-connector');
-
-    // Room ID extrait de la page si possible (contourne les routes cassées)
-    let roomId = null;
-    try {
-      roomId = await fetchRoomIdFromPage();
-      if (roomId) console.log('Room ID trouvé via la page live :', roomId);
-      else console.log('Room ID introuvable dans la page, essaie les routes de la bibliothèque...');
-    } catch (pageErr) {
-      console.log('Page live inaccessible :', pageErr.message);
-    }
-
     connection = new TikTokLiveConnection(UNIQUE_ID, {
       enableExtendedGiftInfo: true,
       processInitialData: false, // Ne rejoue pas les anciens messages au démarrage
-      // Si on a un roomId, on évite la route room-info qui échoue aussi
-      fetchRoomInfoOnConnect: !roomId,
+      fetchRoomInfoOnConnect: false, // Room ID déjà connu, on évite la route room-info
     });
 
     connection.on('connected', () => {
@@ -228,19 +273,18 @@ async function connectTikTok() {
       });
     });
 
-    await connection.connect(roomId || undefined);
+    await connection.connect(diag.roomId);
   } catch (err) {
-    const label = String((err && err.message) || err);
     // Dépendance manquante : action corrective évidente, pas de reconnexion
+    const label = String((err && err.message) || err);
     if (/Cannot find package|ERR_MODULE_NOT_FOUND/.test(label)) {
       console.error('❌ Dépendance manquante : lancez « npm install » dans le dossier du jeu, puis relancez « npm start ».');
       sendStatus('error');
       return;
     }
     // Log complet pour diagnostic : détail route par route
-    console.error('❌ Connexion à @' + UNIQUE_ID + ' impossible :\n' + label);
-    console.error('   Vérifiez que le live @' + UNIQUE_ID + ' est public et en cours.');
-    sendStatus(/offline|not live/i.test(label) ? 'offline' : 'error');
+    console.error('❌ Connexion au live impossible :\n' + label);
+    sendStatus('error');
     scheduleReconnect();
   }
 }
