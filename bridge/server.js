@@ -201,6 +201,12 @@ async function connectTikTok() {
     await connection.connect();
   } catch (err) {
     const label = String((err && err.message) || err);
+    // Dépendance manquante : action corrective évidente, pas de reconnexion
+    if (/Cannot find package|ERR_MODULE_NOT_FOUND/.test(label)) {
+      console.error('❌ Dépendance manquante : lancez « npm install » dans le dossier du jeu, puis relancez « npm start ».');
+      sendStatus('error');
+      return;
+    }
     // Log complet pour diagnostic : détail route par route
     console.error('❌ Connexion à @' + UNIQUE_ID + ' impossible :\n' + label);
     console.error('   Vérifiez que le live @' + UNIQUE_ID + ' est public et en cours.');
