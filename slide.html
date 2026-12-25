@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AboyNight : Infinite Slide — Présentation</title>
+  <style>
+    /* Slide de présentation du jeu pour les lives TikTok.
+       À ouvrir dans Chrome en plein écran (F11) puis à capturer dans
+       TikTok Live Studio (source capture de fenêtre). 100% autonome,
+       aucun fichier externe requis. */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; overflow: hidden; }
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: linear-gradient(135deg, #0f0c29 0%, #1a1a2e 50%, #16213e 100%);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .slide {
+      width: 100%;
+      max-width: 1280px;
+      padding: 40px 60px;
+      text-align: center;
+    }
+    .badge {
+      display: inline-block;
+      background: rgba(37, 244, 238, 0.15);
+      color: #25f4ee;
+      border: 1px solid rgba(37, 244, 238, 0.4);
+      border-radius: 30px;
+      padding: 8px 24px;
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: 2px;
+      margin-bottom: 24px;
+    }
+    h1 {
+      font-size: 72px;
+      font-weight: 900;
+      font-style: italic;
+      line-height: 1.1;
+      text-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+    }
+    h1 span { color: #fe2c55; }
+    .tagline { font-size: 26px; opacity: 0.85; margin: 18px 0 36px; }
+
+    .rules {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+      margin-bottom: 32px;
+    }
+    .rule {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 18px;
+      padding: 24px 12px;
+    }
+    .rule .emoji { font-size: 44px; display: block; margin-bottom: 12px; }
+    .rule .action { font-size: 19px; font-weight: 700; display: block; margin-bottom: 8px; }
+    .rule .gain { font-size: 30px; font-weight: 900; color: #25f4ee; }
+    .rule.gift { border-color: rgba(255, 193, 7, 0.5); background: rgba(255, 193, 7, 0.08); }
+    .rule.gift .gain { color: #ffc107; }
+
+    .danger {
+      background: rgba(254, 44, 85, 0.12);
+      border: 1px solid rgba(254, 44, 85, 0.5);
+      border-radius: 14px;
+      padding: 16px;
+      font-size: 24px;
+      font-weight: 700;
+      color: #fe2c55;
+      margin-bottom: 28px;
+    }
+    .auto { font-size: 22px; margin-bottom: 8px; }
+    .auto b { color: #25f4ee; }
+    .footer { font-size: 20px; opacity: 0.7; margin-top: 20px; }
+    .footer b { color: #fff; }
+  </style>
+</head>
+<body>
+  <div class="slide">
+    <div class="badge">LIVE INTERACTIF · 100% AUTOMATIQUE</div>
+    <h1>ABOYNIGHT :<br><span>INFINITE SLIDE</span> 🛝</h1>
+    <p class="tagline">Un toboggan géant descend... et au bout, c'est la piscine aux requins ! 🦈</p>
+
+    <div class="rules">
+      <div class="rule">
+        <span class="emoji">👍</span>
+        <span class="action">LIKE</span>
+        <span class="gain">+1 m</span>
+      </div>
+      <div class="rule">
+        <span class="emoji">✅</span>
+        <span class="action">ABONNEMENT</span>
+        <span class="gain">+10 m</span>
+      </div>
+      <div class="rule">
+        <span class="emoji">💬</span>
+        <span class="action">COMMENTAIRE « OH »</span>
+        <span class="gain">+5 m</span>
+      </div>
+      <div class="rule gift">
+        <span class="emoji">🎁</span>
+        <span class="action">CADEAU</span>
+        <span class="gain">+ ÉNORME</span>
+      </div>
+    </div>
+
+    <div class="danger">⚠️ SI LE TOBOGGAN S'ARRÊTE... LE PERSONNAGE TOMBE CHEZ LES REQUINS ! 🦈</div>
+
+    <p class="auto">Chaque interaction de vos viewers <b>allonge le toboggan automatiquement</b>, en direct !</p>
+    <p class="footer">Rejoignez le live et <b>suivez @AboyNight</b> pour ne jamais voir la fin... ou presque ! 😄</p>
+  </div>
+</body>
+</html>

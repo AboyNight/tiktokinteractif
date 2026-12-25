@@ -124,7 +124,14 @@ bridge/server.js           Pont local : serveur HTTP + écoute TikTok LIVE + flu
 vendor/three.min.js        Three.js r128 (local, hors ligne)
 integration/               Pupitre de contrôle manuel (alternative postMessage)
 package.json               Dépendances du pont (tiktok-live-connector)
+slide.html                 Slide de présentation du jeu pour vos lives
 ```
+
+## Slide de présentation
+
+Ouvrez `slide.html` dans Chrome (plein écran, F11) pour afficher les règles du
+jeu à l'écran : utile en intro de live ou en arrière-plan. Capturez la fenêtre
+dans TikTok Live Studio comme pour le jeu.
 
 ## ⚠️ Avertissements
 
