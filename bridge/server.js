@@ -153,8 +153,9 @@ async function connectTikTok() {
     });
 
     connection.on('error', (err) => {
-      const msg = String((err && err.info) || (err && err.message) || err).split('\n')[0];
-      console.error('Erreur TikTok :', msg);
+      // Log complet : les routes en échec sont dans err.exception.message
+      const detail = (err && err.exception && err.exception.message) || (err && err.message) || err;
+      console.error('Erreur TikTok :', detail);
     });
 
     connection.on('streamEnd', () => {
@@ -200,7 +201,8 @@ async function connectTikTok() {
     await connection.connect();
   } catch (err) {
     const label = String((err && err.message) || err);
-    console.error('❌ Connexion à @' + UNIQUE_ID + ' impossible :', label.split('\n')[0]);
+    // Log complet pour diagnostic : détail route par route
+    console.error('❌ Connexion à @' + UNIQUE_ID + ' impossible :\n' + label);
     console.error('   Vérifiez que le live @' + UNIQUE_ID + ' est public et en cours.');
     sendStatus(/offline|not live/i.test(label) ? 'offline' : 'error');
     scheduleReconnect();
