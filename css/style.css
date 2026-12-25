@@ -140,6 +140,27 @@ html, body {
 }
 #sim-indicator.on { color: #ffc107; }
 
+/* Indicateur de connexion automatique au live TikTok */
+#tiktok-status {
+  position: absolute;
+  bottom: 56px;
+  left: 230px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.5);
+  opacity: 0.9;
+}
+#tiktok-status.status-connected { color: #4caf50; }
+#tiktok-status.status-connecting { color: #ffc107; }
+#tiktok-status.status-simulation { color: #ffc107; }
+#tiktok-status.status-disconnected,
+#tiktok-status.status-offline,
+#tiktok-status.status-error,
+#tiktok-status.status-bridge-offline { color: #fe2c55; }
+
 #help {
   position: absolute;
   bottom: 52px;

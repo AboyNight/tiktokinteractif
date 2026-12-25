@@ -19,6 +19,7 @@
         progress: document.getElementById('progress-bar'),
         feed: document.getElementById('feed'),
         sim: document.getElementById('sim-indicator'),
+        tiktok: document.getElementById('tiktok-status'),
         flash: document.getElementById('flash'),
         gameover: document.getElementById('gameover'),
         goStats: document.getElementById('go-stats'),
@@ -92,6 +93,26 @@
     setSim(on) {
       this.el.sim.textContent = 'SIMULATION : ' + (on ? 'ON' : 'OFF');
       this.el.sim.classList.toggle('on', on);
+    }
+
+    // Indicateur d'état de la connexion automatique au live TikTok
+    setTikTokStatus(status) {
+      const labels = {
+        connecting: 'connexion au live…',
+        connected: 'LIVE CONNECTÉ',
+        disconnected: 'déconnecté, reconnexion…',
+        offline: 'live hors ligne, reconnexion…',
+        error: 'erreur de connexion, reconnexion…',
+        simulation: 'mode simulation',
+        'bridge-offline': 'pont local inaccessible',
+      };
+      const el = this.el.tiktok;
+      let text = '🎥 ' + (labels[status.status] || status.status);
+      if (status.uniqueId && status.status !== 'bridge-offline' && status.status !== 'simulation') {
+        text += ' @' + status.uniqueId;
+      }
+      el.textContent = text;
+      el.className = 'status-' + status.status;
     }
 
     showGameOver(stats) {
