@@ -29,7 +29,10 @@
       this.sharks = new ABOY.SharkManager(this.scene, 6);
       this.ui = new ABOY.UI();
       this.player = new ABOY.Player(this.scene, (pos) => this.onSplash(pos));
-      this.events = new ABOY.EventManager({ onEvent: (info) => this.onEvent(info) });
+      this.events = new ABOY.EventManager({
+        onEvent: (info) => this.onEvent(info),
+        onStatus: (status) => this.ui.setTikTokStatus(status),
+      });
 
       // ---------- État de partie ----------
       this.effects = [];       // Effets temporaires (anneau de splash)

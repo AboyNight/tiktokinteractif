@@ -30,6 +30,31 @@
 
       // Réception des événements externes (backend TikTok) via postMessage
       window.addEventListener('message', (e) => this.onMessage(e.data));
+
+      // Connexion automatique au pont local (uniquement si la page est servie en HTTP)
+      this.connectAutoSource();
+    }
+
+    // Connexion automatique au pont local Node.js via un flux SSE (/events).
+    // Les événements TikTok arrivent ainsi sans aucune action manuelle.
+    connectAutoSource() {
+      if (!/^https?:$/.test(window.location.protocol)) return; // file:// : pas de pont
+      if (typeof EventSource === 'undefined') return;
+      const self = this;
+      this.eventSource = new EventSource('/events');
+      this.eventSource.onmessage = function (e) {
+        let data;
+        try { data = JSON.parse(e.data); } catch (err) { return; }
+        if (!data || data.source !== 'tiktok') return;
+        if (data.type === 'status') {
+          if (self.handlers.onStatus) self.handlers.onStatus(data);
+          return;
+        }
+        self.handle(data);
+      };
+      this.eventSource.onerror = function () {
+        if (self.handlers.onStatus) self.handlers.onStatus({ status: 'bridge-offline' });
+      };
     }
 
     onMessage(data) {
